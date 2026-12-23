@@ -14,8 +14,8 @@ body{
  overflow-x:hidden;
 }
 .card{
- max-width:680px;margin:30px auto;
- background:#ffffff14;padding:30px 20px;
+ max-width:740px;margin:30px auto;
+ background:#ffffff14;padding:30px 18px;
  border:1px solid #ffffff35;border-radius:25px;
  backdrop-filter:blur(8px);
  box-shadow:0 15px 35px rgba(0,0,0,0.35);
@@ -37,100 +37,32 @@ button:hover{
 }
 .hidden{display:none}
 
-/* تصميم السلايد شو */
-.slideshow-container{
- position:relative;
- max-width:100%;
- margin:25px auto 15px;
+/* الصور تحت بعضها */
+.photos-stack{
+ display:flex;
+ flex-direction:column;
+ gap:18px;
+ margin:24px auto 12px;
+ width:100%;
+}
+.photo-item{
+ margin:0;
  border-radius:18px;
  overflow:hidden;
- border:2px solid #ffffff25;
- background:#00000040;
- aspect-ratio:4/5;
- max-height:480px;
- display:flex;
- align-items:center;
- justify-content:center;
+ border:2px solid #ffffff2b;
+ background:#00000038;
+ box-shadow:0 10px 24px rgba(0,0,0,0.28);
 }
-.slide{
- display:none;
+.photo-item img{
  width:100%;
- height:100%;
- animation:fadeEffect 0.6s ease;
-}
-.slide.active{
+ height:auto;
  display:block;
-}
-.slide img{
- width:100%;
- height:100%;
- object-fit:cover;
- display:block;
-}
-@keyframes fadeEffect{
- from{opacity:0.35; transform:scale(1.02);}
- to{opacity:1; transform:scale(1);}
-}
-
-/* أزرار التنقل */
-.prev, .next{
- position:absolute;
- top:50%;
- transform:translateY(-50%);
- background:rgba(25,15,32,0.65);
- color:white;
- border:1px solid #ffffff40;
- width:42px;
- height:42px;
- border-radius:50%;
- font-size:20px;
- padding:0;
- margin:0;
- display:flex;
- align-items:center;
- justify-content:center;
- cursor:pointer;
- z-index:5;
- backdrop-filter:blur(4px);
-}
-.prev:hover, .next:hover{
- background:#f5a8c5;
- color:#351c2a;
- transform:translateY(-50%) scale(1.08);
-}
-.next{left:12px;}
-.prev{right:12px;}
-
-/* عداد الصور والنقاط */
-.slide-counter{
- font-size:14px;
- color:#ffb6d0;
- margin-top:8px;
- font-weight:bold;
-}
-.dots{
- display:flex;
- justify-content:center;
- gap:8px;
- margin-top:10px;
- flex-wrap:wrap;
-}
-.dot{
- width:10px;
- height:10px;
- border-radius:50%;
- background:#ffffff40;
- cursor:pointer;
- transition:background 0.3s, transform 0.3s;
-}
-.dot.active{
- background:#f5a8c5;
- transform:scale(1.25);
 }
 
 @media (max-width:480px){
+ .card{padding:24px 12px;border-radius:20px;}
  p{font-size:16px;}
- .slideshow-container{max-height:400px;}
+ .photos-stack{gap:14px;}
 }
 
 /* أشكال الخلفية: حب + كريسماس */
@@ -174,24 +106,18 @@ button:hover{
  <h1>❤️ حكايتنا ❤️🎄</h1>
  <p>كل صورة هنا وراها ذكرى بحبها 💕❤️.</p>
 
- <div class="slideshow-container" id="slider">
-  <div class="slide active"><img src="1.jpg" alt="صورة 1"></div>
-  <div class="slide"><img src="2.jpg" alt="صورة 2"></div>
-  <div class="slide"><img src="3.jpg" alt="صورة 3"></div>
-  <div class="slide"><img src="4.jpg" alt="صورة 4"></div>
-  <div class="slide"><img src="5.jpg" alt="صورة 5"></div>
-  <div class="slide"><img src="6.jpg" alt="صورة 6"></div>
-  <div class="slide"><img src="7.jpg" alt="صورة 7"></div>
-  <div class="slide"><img src="8.jpg" alt="صورة 8"></div>
-  <div class="slide"><img src="9.jpg" alt="صورة 9"></div>
-  <div class="slide"><img src="10.jpg" alt="صورة 10"></div>
-
-  <button class="prev" onclick="changeSlide(-1)" aria-label="السابقة">❯</button>
-  <button class="next" onclick="changeSlide(1)" aria-label="التالية">❮</button>
+ <div class="photos-stack" id="photosStack">
+  <figure class="photo-item"><img src="1.jpg" alt="صورة 1" loading="lazy"></figure>
+  <figure class="photo-item"><img src="2.jpg" alt="صورة 2" loading="lazy"></figure>
+  <figure class="photo-item"><img src="3.jpg" alt="صورة 3" loading="lazy"></figure>
+  <figure class="photo-item"><img src="4.jpg" alt="صورة 4" loading="lazy"></figure>
+  <figure class="photo-item"><img src="5.jpg" alt="صورة 5" loading="lazy"></figure>
+  <figure class="photo-item"><img src="6.jpg" alt="صورة 6" loading="lazy"></figure>
+  <figure class="photo-item"><img src="7.jpg" alt="صورة 7" loading="lazy"></figure>
+  <figure class="photo-item"><img src="8.jpg" alt="صورة 8" loading="lazy"></figure>
+  <figure class="photo-item"><img src="9.jpg" alt="صورة 9" loading="lazy"></figure>
+  <figure class="photo-item"><img src="10.jpg" alt="صورة 10" loading="lazy"></figure>
  </div>
-
- <div class="slide-counter" id="slideCounter">1 / 10</div>
- <div class="dots" id="dots"></div>
 
  <hr style="margin:30px 0;border-color:#ffffff30">
 
@@ -208,69 +134,9 @@ button:hover{
 </div>
 
 <script>
-let currentSlide = 0;
-let autoSlideTimer = null;
-const slides = document.querySelectorAll('.slide');
-const dotsContainer = document.getElementById('dots');
-const counter = document.getElementById('slideCounter');
 const audio = document.getElementById('mySong');
 const playBtn = document.getElementById('playBtn');
 const musicNote = document.getElementById('musicNote');
-
-// إنشاء النقاط أسفل الصور
-slides.forEach((_, idx) => {
- const dot = document.createElement('span');
- dot.className = 'dot' + (idx === 0 ? ' active' : '');
- dot.onclick = () => goToSlide(idx);
- dotsContainer.appendChild(dot);
-});
-const dots = document.querySelectorAll('.dot');
-
-function showSlide(index){
- if(index >= slides.length) currentSlide = 0;
- else if(index < 0) currentSlide = slides.length - 1;
- else currentSlide = index;
-
- slides.forEach(s => s.classList.remove('active'));
- dots.forEach(d => d.classList.remove('active'));
-
- slides[currentSlide].classList.add('active');
- dots[currentSlide].classList.add('active');
- counter.textContent = (currentSlide + 1) + ' / ' + slides.length;
-}
-
-function changeSlide(step){
- showSlide(currentSlide + step);
- resetAutoSlide();
-}
-
-function goToSlide(index){
- showSlide(index);
- resetAutoSlide();
-}
-
-function startAutoSlide(){
- if(autoSlideTimer) clearInterval(autoSlideTimer);
- autoSlideTimer = setInterval(() => {
-  showSlide(currentSlide + 1);
- }, 3500);
-}
-
-function resetAutoSlide(){
- startAutoSlide();
-}
-
-// دعم السحب بالإصبع على الموبايل (Swipe)
-const slider = document.getElementById('slider');
-let touchStartX = 0;
-slider.addEventListener('touchstart', e => {
- touchStartX = e.changedTouches[0].screenX;
-}, {passive: true});
-slider.addEventListener('touchend', e => {
- const touchEndX = e.changedTouches[0].screenX;
- if(touchStartX - touchEndX > 40) changeSlide(1);
- else if(touchEndX - touchStartX > 40) changeSlide(-1);
-}, {passive: true});
 
 function tryAutoPlay(){
  audio.play().then(() => {
@@ -285,7 +151,6 @@ function tryAutoPlay(){
 function openGift(){
  document.getElementById('first').classList.add('hidden');
  document.getElementById('gift').classList.remove('hidden');
- startAutoSlide();
  tryAutoPlay();
 }
 
