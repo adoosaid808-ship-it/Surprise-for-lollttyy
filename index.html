@@ -464,7 +464,7 @@ button.ghost{
 <section class="lock-screen" id="lockScreen">
  <div class="lock-card" id="lockCard">
   <div class="ribbon">🎄✨ كريسماس خاص لـ لولي ♥️</div>
-  <h1>اكتبي الباسوورد</h1>
+  <h1>اكتبي الباسوورد ♥️</h1>
   <p style="margin:0; font-size:15.5px;">ليلة كريسماس مقفولة بكلمة سر صغيرة عشان متفتحش غير ليكي 🕯️♥️</p>
 
   <form onsubmit="unlockCard(event)">
@@ -482,13 +482,15 @@ button.ghost{
 <!-- 2) الكارت التمهيدي -->
 <div class="card hidden" id="first">
  <div class="ribbon">🎄❄️ كريسماس ورومانسية لـ لولي ♥️</div>
- <h1>قبل ما تشوفي المفاجأة...</h1>
+ <h1>قبل ما تشوفي المفاجأة ♥️</h1>
  <div class="intro-box">
   <span>عايزك تعرفي اني بحبك♥️</span>
   <span>وإن كل اللي نفسي فيه إني أبدا كل سنه جديده واحنا مع بعض🫂♥️</span>
   <span>ونفضل نختار بعض كل يوم🫶🏻♥️</span>
   <span>مش عارفين السنه دي مخبيه لينا ايه بس عارف إني عايز اعيشها معاكي♥️</span>
-  <span>بحبك يا لولي🫂🫶🏻♥️</span>
+  <span>اجمل بنوته علطول بقولك واجمل صدفه جمعتني ببنوتي اللي حبيتها ♥️🫂</span>
+  <span>ربنا يخليكي ليا يا نور عيني اللي يشوف بيه♥️🫀</span>
+  <span>بحبك يا لولي🫂🫀♥️</span>
  </div>
  <button onclick="openGift(event)">افتحي المفاجأة ✨♥️</button>
 </div>
@@ -496,8 +498,8 @@ button.ghost{
 <!-- 3) الكارت الرئيسي بالصور والأغنية -->
 <div class="card hidden" id="gift">
  <div class="ribbon">🎄💜 حكايتنا في الكريسماس ♥️❄️</div>
- <h1>كل صورة وراها ذكرى بحبها</h1>
- <p>دوسي على أي صورة لو عايزة تشوفيها بحجم كامل ✨</p>
+ <h1>كل صورة وراها ذكرى بحبها ♥️</h1>
+ <p>دوسي على أي صورة لو عايزة تشوفيها بحجم كامل ✨♥️</p>
 
  <div class="quick-bar">
   <button type="button" class="ghost" onclick="scrollToMusic()">🎵 الذهاب للأغنية</button>
@@ -511,12 +513,12 @@ button.ghost{
  <div class="music-box">
   <div class="ribbon" style="margin-bottom:10px;">🎶 لحظتنا الخاصة</div>
   <h1 style="font-size:24px; margin-bottom:6px;">أغنيتنا ♥️</h1>
-  <p style="margin:0 0 14px;">نفسي أقولك — عامر منيب 💖</p>
+  <p style="margin:0 0 14px;">نفسي أقولك — عامر منيب 💖♥️</p>
   <button id="playBtn" onclick="toggleSong()">إيقاف الأغنية ⏸️♥️</button>
   <div class="music-note" id="musicNote">بتشتغل تلقائي ❤️... ولو المتصفح منعها دوسي تشغيل</div>
  </div>
 
- <h2 class="closing">بحبك يا لولي، وكل سنة وإنتِ معايا 🫂🫶🏻♥️🎄</h2>
+ <h2 class="closing">بحبك يا لولي، وكل سنة وإنتِ معايا 🫂🫀♥️🎄</h2>
 
  <div class="quick-bar" style="margin-top:18px;">
   <button type="button" class="ghost" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆️ رجوع للأعلى</button>
@@ -550,15 +552,16 @@ const rawCaptions = [
  'والمستقبل كله لينا سوا'
 ];
 
-function addHeartAfterWords(text){
+function addHeartAfterSentences(text){
  return text
   .trim()
-  .split(/\s+/)
-  .map(word => `${word} ♥️`)
+  .split(/(?<=[.!?؟،])\s*|\s+(?=(?:و|ف|بس|عشان|اللي)\b)/)
+  .filter(Boolean)
+  .map(part => part.endsWith('♥️') ? part : `${part} ♥️`)
   .join(' ');
 }
 
-const captions = rawCaptions.map(addHeartAfterWords);
+const captions = rawCaptions.map(addHeartAfterSentences);
 
 const totalPhotos = 10;
 let currentLightboxIndex = 0;
@@ -570,7 +573,7 @@ for (let i = 1; i <= totalPhotos; i++) {
  fig.className = 'photo-item';
  fig.innerHTML = `
   <div class="photo-meta">
-   <span>${captions[i - 1] || 'ذكرى ♥️ جميلة ♥️'}</span>
+   <span>${captions[i - 1] || 'ذكرى جميلة ♥️'}</span>
    <span class="photo-tag">#${String(i).padStart(2, '0')} / 10</span>
   </div>
   <img src="${i}.jpg" alt="صورة ${i}" loading="lazy" onclick="openLightbox(${i - 1})">
