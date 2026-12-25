@@ -321,12 +321,15 @@ button.ghost{
  display:flex;
  align-items:center;
  justify-content:space-between;
+ gap:8px;
  padding:2px 8px 10px;
  font-size:13.5px;
  font-weight:700;
  color:#ffd9ea;
+ text-align:right;
 }
 .photo-tag{
+ flex-shrink:0;
  padding:3px 11px;
  border-radius:999px;
  background:rgba(255,255,255,0.1);
@@ -455,6 +458,8 @@ button.ghost{
 <div class="decor-bg" id="decorBg"></div>
 <div class="burst" id="burst"></div>
 
+<audio id="mySong" src="song.mp3" loop preload="auto"></audio>
+
 <!-- 1) شاشة الباسوورد -->
 <section class="lock-screen" id="lockScreen">
  <div class="lock-card" id="lockCard">
@@ -507,7 +512,6 @@ button.ghost{
   <div class="ribbon" style="margin-bottom:10px;">🎶 لحظتنا الخاصة</div>
   <h1 style="font-size:24px; margin-bottom:6px;">أغنيتنا ♥️</h1>
   <p style="margin:0 0 14px;">نفسي أقولك — عامر منيب 💖</p>
-  <audio id="mySong" src="song.mp3" loop preload="auto"></audio>
   <button id="playBtn" onclick="toggleSong()">إيقاف الأغنية ⏸️♥️</button>
   <div class="music-note" id="musicNote">بتشتغل تلقائي ❤️... ولو المتصفح منعها دوسي تشغيل</div>
  </div>
@@ -533,7 +537,7 @@ button.ghost{
 <script>
 const SECRET_PASS = '891919';
 
-const captions = [
+const rawCaptions = [
  'بداية حكايتنا الحلوة',
  'ضحكتك اللي بتنور أي يوم',
  'أحلى صدفة في عمري',
@@ -546,8 +550,19 @@ const captions = [
  'والمستقبل كله لينا سوا'
 ];
 
+function addHeartAfterWords(text){
+ return text
+  .trim()
+  .split(/\s+/)
+  .map(word => `${word} ♥️`)
+  .join(' ');
+}
+
+const captions = rawCaptions.map(addHeartAfterWords);
+
 const totalPhotos = 10;
 let currentLightboxIndex = 0;
+let unlockedMusicPending = false;
 
 const photosStack = document.getElementById('photosStack');
 for (let i = 1; i <= totalPhotos; i++) {
@@ -555,7 +570,7 @@ for (let i = 1; i <= totalPhotos; i++) {
  fig.className = 'photo-item';
  fig.innerHTML = `
   <div class="photo-meta">
-   <span>${captions[i - 1] || 'ذكرى جميلة'}</span>
+   <span>${captions[i - 1] || 'ذكرى ♥️ جميلة ♥️'}</span>
    <span class="photo-tag">#${String(i).padStart(2, '0')} / 10</span>
   </div>
   <img src="${i}.jpg" alt="صورة ${i}" loading="lazy" onclick="openLightbox(${i - 1})">
@@ -594,6 +609,24 @@ function togglePasswordVisibility(){
  input.type = input.type === 'password' ? 'text' : 'password';
 }
 
+const audio = document.getElementById('mySong');
+const playBtn = document.getElementById('playBtn');
+const musicNote = document.getElementById('musicNote');
+
+function tryAutoPlay(){
+ return audio.play().then(() => {
+  unlockedMusicPending = false;
+  playBtn.textContent = 'إيقاف الأغنية ⏸️♥️';
+  musicNote.textContent = 'الأغنية شغالة ❤️🎶';
+  return true;
+ }).catch(() => {
+  unlockedMusicPending = true;
+  playBtn.textContent = 'شغّلي الأغنية 🎶♥️';
+  musicNote.textContent = 'دوسي على الزرار عشان تبدأ الأغنية ❤️🎄';
+  return false;
+ });
+}
+
 function unlockCard(e){
  e.preventDefault();
  const input = document.getElementById('passInput');
@@ -603,6 +636,8 @@ function unlockCard(e){
 
  if (entered === SECRET_PASS) {
   errorMsg.textContent = '';
+  audio.load();
+  tryAutoPlay();
   spawnBurst(window.innerWidth / 2, window.innerHeight / 2);
   document.getElementById('lockScreen').classList.add('hidden');
   document.getElementById('first').classList.remove('hidden');
@@ -615,19 +650,11 @@ function unlockCard(e){
  }
 }
 
-const audio = document.getElementById('mySong');
-const playBtn = document.getElementById('playBtn');
-const musicNote = document.getElementById('musicNote');
-
-function tryAutoPlay(){
- audio.play().then(() => {
-  playBtn.textContent = 'إيقاف الأغنية ⏸️♥️';
-  musicNote.textContent = 'الأغنية شغالة ❤️🎶';
- }).catch(() => {
-  playBtn.textContent = 'شغّلي الأغنية 🎶♥️';
-  musicNote.textContent = 'دوسي على الزرار عشان تبدأ الأغنية ❤️🎄';
- });
-}
+document.addEventListener('pointerdown', () => {
+ if (unlockedMusicPending && audio.paused) {
+  tryAutoPlay();
+ }
+}, {passive: true});
 
 function openGift(e){
  const x = e?.clientX || window.innerWidth / 2;
@@ -636,12 +663,15 @@ function openGift(e){
  document.getElementById('first').classList.add('hidden');
  document.getElementById('gift').classList.remove('hidden');
  window.scrollTo({top: 0, behavior: 'smooth'});
- tryAutoPlay();
+ if (audio.paused) {
+  tryAutoPlay();
+ }
 }
 
 function toggleSong(){
  if (audio.paused) {
   audio.play().then(() => {
+   unlockedMusicPending = false;
    playBtn.textContent = 'إيقاف الأغنية ⏸️♥️';
    musicNote.textContent = 'الأغنية شغالة ❤️🎶';
   }).catch(() => {
@@ -649,6 +679,7 @@ function toggleSong(){
   });
  } else {
   audio.pause();
+  unlockedMusicPending = false;
   playBtn.textContent = 'شغّلي الأغنية 🎶♥️';
   musicNote.textContent = 'الأغنية متوقفة ❤️';
  }
